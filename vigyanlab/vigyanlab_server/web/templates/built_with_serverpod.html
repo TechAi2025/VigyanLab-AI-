@@ -1,34 +1,249 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Built with Serverpod</title>
-    <link rel="stylesheet" href="{{{@/web/css/style.css}}}">
-  </head>
-  <body>
-    <div class="content">
-      <div class="logo-box">
-        <img src="{{{@/web/images/serverpod-logo.svg}}}" width="160" style="margin-top: 8px; margin-bottom: 12px;">
-        <p><a href="https://serverpod.dev/">The missing server for Flutter</a></p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VigyanLab AI — Virtual Science Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes bubble { 0% { transform: translateY(0) scale(1); opacity: 0.9; } 100% { transform: translateY(-90px) scale(1.4); opacity: 0; } }
+    .bubble { animation: bubble 1.4s infinite ease-in; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .shake { animation: shake 0.3s infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🧪</span>
+        <div>
+          <h1 class="text-xl font-bold bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">VigyanLab AI</h1>
+          <p class="text-xs text-slate-400">Interactive Virtual Science Lab + Vernacular Voice Mentor (Powered by Serverpod)</p>
+        </div>
       </div>
-      <hr>
-      <div class="info-box">
-        <p>Served at: {{served}}</p>
-        <p>Run mode: {{runmode}}</p>
-      </div>
-      <div style="text-align: center; margin: 20px 0;">
-        <a class="cta" href="/app">
-            Open Flutter app 
-          </a>
-      </div>
-      <hr>
-      <div class="link-box">
-        <a href="https://serverpod.dev">Serverpod</a>
-        •
-        <a href="https://docs.serverpod.dev">Get Started</a>
-        •
-        <a href="https://github.com/serverpod/serverpod">Github</a>
+      <div class="flex items-center gap-2">
+        <button id="langHi" onclick="setLang('hi')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white">हिंदी Voice</button>
+        <button id="langEn" onclick="setLang('en')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">English Voice</button>
       </div>
     </div>
-  </body>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Controls -->
+    <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+      <h2 class="text-lg font-semibold text-cyan-400">1. Select Chemicals</h2>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Chemical A</label>
+        <select id="chem1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+          <option value="Sodium">Sodium (Na) — Reactive Metal</option>
+          <option value="HCl">Hydrochloric Acid (HCl)</option>
+          <option value="Vinegar">Vinegar (CH3COOH)</option>
+          <option value="Copper Sulfate">Copper Sulfate (CuSO4)</option>
+          <option value="Water">Water (H2O)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Chemical B</label>
+        <select id="chem2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+          <option value="Water">Water (H2O)</option>
+          <option value="NaOH">Sodium Hydroxide (NaOH)</option>
+          <option value="Baking Soda">Baking Soda (NaHCO3)</option>
+          <option value="Iron">Iron Nail (Fe)</option>
+          <option value="Sodium">Sodium (Na)</option>
+        </select>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Temperature</span>
+          <span id="tempVal" class="text-amber-400 font-bold">25°C</span>
+        </div>
+        <input id="temp" type="range" min="10" max="100" value="25" oninput="document.getElementById('tempVal').innerText = this.value + '°C'" class="w-full accent-cyan-400" />
+      </div>
+      <button onclick="runLab()" class="w-full py-3 rounded-xl font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:opacity-90 text-slate-950 transition shadow-lg shadow-cyan-500/20">
+        ⚡ Mix & Run Experiment
+      </button>
+
+      <div class="pt-2 border-t border-slate-800">
+        <p class="text-xs text-slate-400 mb-2">Quick Demo Presets:</p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="preset('Sodium','Water',25)" class="p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 hover:bg-red-500/20">🔥 Na + Water (Danger)</button>
+          <button onclick="preset('HCl','NaOH',25)" class="p-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-300 hover:bg-sky-500/20">💧 HCl + NaOH</button>
+          <button onclick="preset('Vinegar','Baking Soda',25)" class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20">🫧 Vinegar + Soda</button>
+          <button onclick="preset('Copper Sulfate','Iron',30)" class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20">🟢 CuSO4 + Iron</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Virtual Beaker -->
+    <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col items-center justify-between">
+      <div class="w-full flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-cyan-400">2. Virtual Beaker</h2>
+        <span id="safetyBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">READY</span>
+      </div>
+
+      <div id="beakerBox" class="relative w-48 h-56 my-6 border-4 border-t-0 border-slate-500 rounded-b-3xl overflow-hidden bg-slate-950/60 flex items-end justify-center">
+        <div id="liquid" class="w-full h-3/5 transition-all duration-700 relative" style="background: #334155;">
+          <div id="fxLayer" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+        <div class="absolute right-2 top-6 bottom-6 flex flex-col justify-between text-[10px] text-slate-500">
+          <span>200ml</span><span>150ml</span><span>100ml</span><span>50ml</span>
+        </div>
+      </div>
+
+      <div class="w-full text-center space-y-2">
+        <p id="rxTitle" class="font-bold text-base text-white">Select chemicals and click Mix</p>
+        <p id="rxEq" class="text-xs font-mono bg-slate-950 px-3 py-2 rounded-lg text-cyan-300 border border-slate-800">Waiting for reaction...</p>
+      </div>
+    </section>
+
+    <!-- Right AI Mentor & Lab Report -->
+    <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-cyan-400">3. AI Voice Mentor</h2>
+          <button onclick="speakCurrent()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/30">🔊 Replay Voice</button>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-300 leading-relaxed min-h-[100px]" id="mentorText">
+          नमस्ते! मैं आपका VigyanLab AI मेंटर हूं। कोई भी दो केमिकल चुनें और Mix बटन दबाएं।
+        </div>
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-slate-400 mb-1">Scientific Observation</h3>
+          <p id="obsText" class="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-xl">No experiment performed yet.</p>
+        </div>
+      </div>
+
+      <button onclick="downloadReport()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-white">
+        📄 Download Lab Observation Report
+      </button>
+    </section>
+  </main>
+
+  <script>
+    let currentLang = 'hi';
+    let lastResult = null;
+
+    function setLang(l) {
+      currentLang = l;
+      document.getElementById('langHi').className = l === 'hi' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300';
+      document.getElementById('langEn').className = l === 'en' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300';
+      if (lastResult) {
+        document.getElementById('mentorText').innerText = l === 'hi' ? lastResult.voice_hi : lastResult.voice_en;
+        speakCurrent();
+      }
+    }
+
+    function preset(c1, c2, t) {
+      document.getElementById('chem1').value = c1;
+      document.getElementById('chem2').value = c2;
+      document.getElementById('temp').value = t;
+      document.getElementById('tempVal').innerText = t + '°C';
+      runLab();
+    }
+
+    function computeReaction(c1, c2, temp) {
+      const pair = [c1.toLowerCase(), c2.toLowerCase()].sort().join('+');
+      if (pair === 'sodium+water') return {
+        title: 'Vigorous Exothermic Reaction',
+        equation: '2Na(s) + 2H2O(l) → 2NaOH(aq) + H2(g) + Heat',
+        safety: 'DANGER', color: '#EF4444', effect: 'danger',
+        observation: 'Sodium melts into a silvery ball, releases Hydrogen gas, and ignites with bright orange sparks.',
+        voice_hi: 'सावधान! सोडियम को पानी में डालते ही तेज़ धमाका और चिंगारी निकलती है। इसमें हाइड्रोजन गैस बनती है जो तुरंत आग पकड़ लेती है।',
+        voice_en: 'Danger! Mixing Sodium with Water causes a violent exothermic reaction, releasing flammable Hydrogen gas and sparks.'
+      };
+      if (pair === 'hcl+naoh') return {
+        title: 'Acid-Base Neutralization',
+        equation: 'HCl(aq) + NaOH(aq) → NaCl(aq) + H2O(l)',
+        safety: 'SAFE', color: '#38BDF8', effect: 'bubbles',
+        observation: 'Strong acid and strong base neutralize each other to form common salt (NaCl) and water.',
+        voice_hi: 'शाबाश! हाइड्रोक्लोरिक एसिड और सोडियम हाइड्रॉक्साइड मिलकर एक दूसरे को न्यूट्रलाइज़ कर देते हैं, जिससे नमक और पानी बनता है।',
+        voice_en: 'Great job! Hydrochloric acid and Sodium Hydroxide neutralize each other to form table salt and water.'
+      };
+      if (pair === 'baking soda+vinegar') return {
+        title: 'Effervescence (CO2 Gas Release)',
+        equation: 'NaHCO3(s) + CH3COOH(aq) → CH3COONa(aq) + H2O(l) + CO2(g)',
+        safety: 'SAFE', color: '#FACC15', effect: 'bubbles',
+        observation: 'Rapid fizzing and bubbling occurs as Carbon Dioxide gas is released.',
+        voice_hi: 'देखिए, विनेगर और बेकिंग सोडा मिलते ही तेज़ी से झाग और बुलबुले बन रहे हैं। यह कार्बन डाइऑक्साइड गैस है।',
+        voice_en: 'Look at those bubbles! Vinegar reacts with Baking Soda to rapidly release Carbon Dioxide gas.'
+      };
+      if (pair === 'copper sulfate+iron') return {
+        title: 'Single Displacement Reaction',
+        equation: 'Fe(s) + CuSO4(aq) → FeSO4(aq) + Cu(s)',
+        safety: 'SAFE', color: '#22C55E', effect: 'none',
+        observation: 'Blue Copper Sulfate turns pale green (Iron Sulfate) and reddish copper deposits on iron.',
+        voice_hi: 'कमाल है! लोहे ने कॉपर सल्फेट के नीले घोल से कॉपर को अलग कर दिया, जिससे घोल का रंग हल्का हरा हो गया।',
+        voice_en: 'Awesome! Iron displaces Copper from Copper Sulfate, turning the blue solution pale green.'
+      };
+      const hot = temp > 60;
+      return {
+        title: 'Custom Mixture Analysis',
+        equation: `${c1} + ${c2} (${temp}°C) → Physical / Mild Mixture`,
+        safety: hot ? 'CAUTION' : 'SAFE', color: hot ? '#F97316' : '#A855F7', effect: hot ? 'bubbles' : 'none',
+        observation: hot ? `Heating ${c1} and ${c2} at ${temp}°C produces steam and faster molecular motion.` : `${c1} and ${c2} form a stable mixture at ${temp}°C with no violent reaction.`,
+        voice_hi: hot ? `ध्यान दें, ${temp} डिग्री तापमान पर ${c1} और ${c2} को गर्म करने से भाप निकल रही है।` : `${c1} और ${c2} को मिलाने पर कोई खतरनाक रिएक्शन नहीं हुआ। यह मिश्रण सुरक्षित है।`,
+        voice_en: hot ? `Caution: Heating ${c1} and ${c2} at ${temp} degrees Celsius produces steam.` : `Mixing ${c1} and ${c2} creates a stable mixture with no violent reaction.`
+      };
+    }
+
+    function runLab() {
+      const c1 = document.getElementById('chem1').value;
+      const c2 = document.getElementById('chem2').value;
+      const temp = Number(document.getElementById('temp').value);
+      const res = computeReaction(c1, c2, temp);
+      lastResult = { ...res, c1, c2, temp };
+
+      document.getElementById('rxTitle').innerText = res.title;
+      document.getElementById('rxEq').innerText = res.equation;
+      document.getElementById('obsText').innerText = res.observation;
+      document.getElementById('mentorText').innerText = currentLang === 'hi' ? res.voice_hi : res.voice_en;
+      document.getElementById('liquid').style.background = res.color;
+
+      const badge = document.getElementById('safetyBadge');
+      badge.innerText = res.safety;
+      badge.className = res.safety === 'DANGER'
+        ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-600 text-white'
+        : res.safety === 'CAUTION'
+          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950'
+          : 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white';
+
+      const beaker = document.getElementById('beakerBox');
+      beaker.classList.toggle('shake', res.effect === 'danger');
+
+      const fx = document.getElementById('fxLayer');
+      fx.innerHTML = '';
+      if (res.effect === 'bubbles' || res.effect === 'danger') {
+        for (let i = 0; i < 10; i++) {
+          const b = document.createElement('div');
+          b.className = 'bubble absolute rounded-full ' + (res.effect === 'danger' ? 'bg-yellow-300' : 'bg-white/60');
+          b.style.width = b.style.height = (6 + Math.random() * 10) + 'px';
+          b.style.left = (10 + Math.random() * 80) + '%';
+          b.style.bottom = '10px';
+          b.style.animationDelay = (Math.random() * 1.2) + 's';
+          fx.appendChild(b);
+        }
+      }
+      speakCurrent();
+    }
+
+    function speakCurrent() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = document.getElementById('mentorText').innerText;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = currentLang === 'hi' ? 'hi-IN' : 'en-US';
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+
+    function downloadReport() {
+      if (!lastResult) return alert('Run an experiment first!');
+      const txt = `VIGYANLAB AI - LAB OBSERVATION REPORT\n=====================================\nChemicals: ${lastResult.c1} + ${lastResult.c2}\nTemperature: ${lastResult.temp}°C\nReaction: ${lastResult.title}\nEquation: ${lastResult.equation}\nSafety Level: ${lastResult.safety}\nObservation: ${lastResult.observation}\n`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+      a.download = 'VigyanLab_Report.txt';
+      a.click();
+    }
+  </script>
+</body>
 </html>
