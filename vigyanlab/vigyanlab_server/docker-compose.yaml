@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: vigyanlab
+      POSTGRES_PASSWORD: "U5oXbMq4y6wLb6ShAj5qRPxLzn93c9lt"
+    volumes:
+      - vigyanlab_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: vigyanlab_test
+      POSTGRES_PASSWORD: "HPNNFQR-KSIxH2F_-MzyXJuZjmQeerzY"
+    volumes:
+      - vigyanlab_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  vigyanlab_data:
+  vigyanlab_test_data:
